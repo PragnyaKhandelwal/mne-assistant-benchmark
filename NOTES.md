@@ -13,9 +13,22 @@ write-up can report them honestly.
   placeholder (`'EEG 0XX'`, example names, or a placeholder file path) and crashed. All
   three had the right concept. Graded by hand for this pilot; for the next version,
   either name the channel in the prompt or make the question manual.
-- **Montage rename (finding, not a bug):** MNE 1.13 renamed `standard_1005/1020`. Answers
-  that add a montage "for completeness" crash even when their main idea is right
-  (Gemini/Claude q010, ChatGPT q006). Recorded as FAIL with a note.
+- **MNE version (fixed, 30 Nov):** the pilot was first scored with an editable install of
+  mne-python's `main` branch. Its installed metadata still said `1.13.0.dev53`, so it looked
+  like 1.13, but `main` had already removed the deprecated montage names (#14290), which
+  released 1.13.x still accepts with a FutureWarning. Re-scored with `mne==1.13.2`; the
+  original automatic results reproduce exactly on `main`. `requirements.txt` now pins the
+  version, and `run.py` prints it and warns on development versions.
+- **Montage rename (withdrawn):** the earlier note that answers using `standard_1005/1020`
+  crash in 1.13 was wrong; it came from the version mix-up above. In 1.13 they work with
+  a deprecation warning, which `run.py` now reports without scoring it. Maintainers said
+  old names that still work are fine (#14428).
+- **q024 (open):** because the old names still work in 1.13, the naive answer
+  (`standard_1020`) now passes too, so q024 no longer separates current from outdated
+  answers. Keep it for 1.14, where the old names are removed, or drop it.
+- **q019 (criteria revised, 30 Nov):** old names that still work are accepted. The
+  criteria now also check the actual cause in the source thread (forum 11887):
+  cap-specific montages are 95 mm spheres, not fsaverage coordinates.
 - **q023 (open):** the prompt never says MNE, so the criterion about MNE's default
   estimators (Welch for raw, multitaper for epochs) can't fairly be expected. Graded on the
   generic criterion (frequency resolution ~ 1/T) for this pilot; for the next version, name

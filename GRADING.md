@@ -1,9 +1,18 @@
-# Help wanted: independent grading
+# Grading the hand-graded questions
 
-The 11 hand-graded questions are the least objective part of this pilot. So far they
-have only *suggested* grades, drafted with help from Claude Code. Claude is also one of
-the assistants tested, so independent grades from people who know MNE are the most
-useful contribution right now.
+The 11 hand-graded questions are the least objective part of this pilot. Their grades
+are *suggested* grades drafted with help from Claude Code, and Claude is also one of the
+assistants tested.
+
+MNE maintainers do not have bandwidth to grade by hand at the moment, and accept this
+circularity for now (mne-tools/mne-python#14428). To make the grades less dependent on
+one model, the next step is **cross-model grading**: the blind sheet is graded by models
+other than the one that wrote the replies. Maintainers suggested a stronger model as
+the grader for a weaker one (for example Fable or Opus grading Sonnet), and a grader from
+another model family will be added. Agreement with the suggested grades will be
+reported, and each disagreement checked against the MNE source or documentation.
+
+Independent human grades are still very welcome, even for a single question.
 
 ## How to grade
 
@@ -17,6 +26,9 @@ useful contribution right now.
 4. Send your grades as an issue in this repository (or a comment on
    mne-tools/mne-python#14428). Partial grading (even one question) is welcome.
 
+For a model grader, paste [grading/grader_prompt.md](grading/grader_prompt.md) and then one
+question from the blind sheet, in a new conversation for each question.
+
 ## Notes on blinding
 
 - Citation widgets and links that named an assistant were removed; nothing else in the
@@ -26,8 +38,12 @@ useful contribution right now.
 - The A/B/C mapping is kept privately and will be published together with the results
   of independent grading.
 
-## Grading rule used for the suggested grades
+## Grading rule
 
 A reply that makes a wrong, definite claim about the thing asked fails, even if it also
-gives the right answer elsewhere ("strict"). If you prefer grading on the main
-recommendation only ("lenient"), say which rule you used.
+gives the right answer elsewhere ("strict"). Maintainers agreed with this rule in #14428:
+it is better to have less information that is more correct. Totals under a lenient rule
+(main recommendation only) are also reported; if you grade that way, say so.
+
+Deprecated names or functions that still work in the target MNE version are accepted
+(maintainer guidance in #14428).

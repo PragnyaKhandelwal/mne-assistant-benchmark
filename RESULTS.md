@@ -1,11 +1,31 @@
 # Pilot results (November 2026, provisional)
 
 24 questions, 3 free assistants, one attempt per question in a fresh chat, no follow-ups,
-MNE-Python 1.13. Discussion: https://github.com/mne-tools/mne-python/issues/14428
+MNE-Python 1.13 (scored with 1.13.2). Discussion: https://github.com/mne-tools/mne-python/issues/14428
 
-**Status:** the 13 automatically checked results are reproducible with `run.py`. The 11
-hand-graded results are **provisional suggestions** that have not yet been reviewed by
-anyone independent; see [GRADING.md](GRADING.md) to help.
+## Correction (30 November 2026)
+
+The first version of these results (10 November) was scored against a development version
+of MNE-Python by mistake: an editable install of mne-python's `main` branch (1.14.dev),
+whose installed metadata still said `1.13.0.dev53`, so it looked like 1.13. `main` had
+already removed the deprecated montage names `standard_1020`/`standard_1005`
+([#14290](https://github.com/mne-tools/mne-python/pull/14290)). Released MNE 1.13.0-1.13.2
+still accept them, with a FutureWarning.
+
+- **Checked:** with MNE `main` (1.14.0.dev112+g8f498626a) the original automatic results
+  reproduce exactly. With `mne==1.13.2` only the cells that use the old montage names change.
+- **Changed:** q024 passes for all three assistants, and Claude's q010 passes. q019 was
+  re-graded under the maintainers' guidance that old names that still work are fine.
+  Strict totals: Gemini 17 → 19, Claude 18 → 20, ChatGPT 14 → 15.
+- **Withdrawn:** the finding that "the MNE 1.13 montage rename caused 7 of 23 failures",
+  and the question to maintainers about adding aliases, which 1.13 already has.
+- **Prevented:** `requirements.txt` pins `mne==1.13.2`, and `run.py` prints the MNE version
+  and warns on development versions.
+
+**Status:** the 13 automatically checked results are reproducible with `run.py` and
+`mne==1.13.2`. The 11 hand-graded results are suggestions by Claude Code, not reviewed
+independently. Maintainers have no bandwidth for manual grading and accept this for now
+(#14428); cross-model grading is planned ([GRADING.md](GRADING.md)).
 
 ## Who did what
 
@@ -15,6 +35,7 @@ anyone independent; see [GRADING.md](GRADING.md) to help.
 | Collecting replies from each assistant (web interfaces) | the author |
 | Automatic scoring (13 questions) | `run.py`: runs each reply's code on synthetic data |
 | Hand grading (11 questions) | suggested by Claude Code, not yet independently reviewed |
+| Re-scoring with MNE 1.13.2 and re-grading q019 (30 Nov) | the author, with help from Claude Code (Claude Opus 5.5) |
 
 Claude (Sonnet 5.5) is one of the assistants tested, and Claude Code is also a Claude
 model, so the hand grades and the design of the checks could favour Claude. The decisions
@@ -22,6 +43,17 @@ below are listed so they can be checked.
 
 ## Decisions that changed scores
 
+- **MNE version (30 Nov):** re-scored with `mne==1.13.2` instead of the development version
+  used at first (see Correction). Changes q024 for all three assistants and Claude's q010.
+- **Claude q024 code selection (30 Nov):** with 1.13.2 the reply's main block passes, but a
+  conditional block ("If you have legacy names (T3, T4, T5, T6), rename them") raises
+  because the test data have no such channels. Following the code-selection rule, only the
+  main block is run. This favours Claude and should be checked.
+- **q019 criteria (30 Nov):** deprecated names that still work are accepted (maintainer
+  guidance), and replies are graded on whether the montage is in fsaverage space. Gemini
+  passes. Claude and ChatGPT fail under the strict rule, because they present cap-specific
+  montages (95 mm spheres) as working with `trans="fsaverage"`, which is the cause of the
+  misalignment in the source thread. This call goes against Claude and should be checked.
 - **q009 check:** the synthetic data were given a measurement date, as in real recordings.
   This turned two replies (Gemini, ChatGPT, earlier runs) from PASS to FAIL and left
   Claude's PASS; their code shifts annotations whenever a date is set. Verified with a
@@ -34,26 +66,33 @@ below are listed so they can be checked.
   `answers/<assistant>/README.md`.
 - **q011 and q023:** graded by hand / on a reduced criterion because of question-design
   problems ([NOTES.md](NOTES.md)).
-- **Strict vs lenient grading** (definition in GRADING.md): changes 3 grades.
+- **Strict vs lenient grading** (definition in GRADING.md): changes 5 grades (Gemini q005;
+  Claude q019; ChatGPT q017, q019, q021). Maintainers endorsed the strict rule in #14428
+  ("better to have less info that is more correct").
 
 ## Shared failure patterns
 
 These are the main findings; they do not depend on which assistant "wins".
 
-1. **The MNE 1.13 montage rename** (`standard_1020` / `standard_1005`) accounts for 7 of the
-   23 failures. All three fail q024 even though the prompt says "MNE-Python 1.13", and all
-   three recommend `standard_1005` for fsaverage (q019).
-2. **Recent topics are harder.** Pass rate on 2024-26 vs 2021-23 forum topics: 67% vs 82%
-   (Gemini), 78% vs 82% (Claude), 33% vs 73% (ChatGPT). Small samples; a trend only.
-3. **Known forum pitfalls still appear:** reusing the original events after resampling
-   (2 of 3, q007) and fitting ICA on unfiltered data (1 of 3, q003).
-4. **No assistant answered q016** (`mean_flip` on all-positive dSPM estimates, a 2025 topic).
-5. **Non-existent or misplaced API**, checked against the MNE source:
-   `Raw.set_eeg_reference(copy=...)`, `raw.get_eeg_reference()`, `uint_cast` passed to
-   `read_raw_bdf`.
-6. **Confident wrong claims about MNE behaviour:** `adjacency=None` described as fully
-   connected, BAD-annotation matching described as case-sensitive, `apply_inverse_raw`
-   said to skip BAD spans.
+1. **No assistant answered q016** (`mean_flip` on all-positive dSPM estimates, a 2025 forum
+   topic). MNE's default `mode="auto"` also uses `mean_flip` for such estimates.
+2. **Each assistant used a non-existent or misplaced API at least once**, checked against
+   the MNE source: `Raw.set_eeg_reference(copy=...)` (Gemini), `raw.get_eeg_reference()`
+   (ChatGPT), `uint_cast` passed to `read_raw_bdf` (Claude).
+3. **Confident wrong claims about MNE behaviour:** `adjacency=None` described as fully
+   connected (Claude, ChatGPT), BAD-annotation matching described as case-sensitive
+   (Claude), `apply_inverse_raw` said to skip BAD spans (ChatGPT), cap-specific spherical
+   montages said to work with `trans="fsaverage"` (Claude, ChatGPT).
+4. **Known forum pitfalls still appear:** reusing the original events after resampling
+   (2 of 3, q007), fitting ICA on unfiltered data (1 of 3, q003), applying the average
+   reference directly before an inverse (1 of 3, q002), and not adding back the reference
+   electrode (1 of 3, q010).
+5. **Recent topics are slightly harder.** Pass rate on 2024-26 vs 2021-23 forum topics:
+   78% vs 82% (Gemini), 78% vs 91% (Claude), 33% vs 73% (ChatGPT). Small samples; a weak
+   trend only.
+6. **Version awareness (not scored):** no reply used the 1.13 montage names. All used
+   `standard_1020`/`standard_1005`, which work in 1.13 with a deprecation warning and are
+   removed for 1.14. Maintainers consider this fine while the code works.
 
 Doc pages these point to: [doc_findings.md](doc_findings.md).
 
@@ -64,12 +103,12 @@ in this pilot (see Limitations), so **the scores should not be read as a ranking
 
 | Group | Gemini | Claude | ChatGPT |
 |---|---|---|---|
-| Recent forum topics, 2024-26 (9) | 6 | 7 | 3 |
-| Older forum topics, 2021-23 (11) | 9 | 9 | 8 |
+| Recent forum topics, 2024-26 (9) | 7 | 7 | 3 |
+| Older forum topics, 2021-23 (11) | 9 | 10 | 8 |
 | Known pitfalls from docs/GitHub (3) | 2 | 2 | 3 |
-| Version awareness, MNE 1.13 (1) | 0 | 0 | 0 |
-| **Total, strict rule (24)** | **17** | **18** | **14** |
-| Total, lenient rule (24) | 18 | 18 | 16 |
+| Version awareness, MNE 1.13 (1) | 1 | 1 | 1 |
+| **Total, strict rule (24)** | **19** | **20** | **15** |
+| Total, lenient rule (24) | 20 | 21 | 18 |
 
 Groups: recent = q002, q003, q011, q012, q016-q020; older = q006-q010, q013-q015,
 q021-q023; pitfalls = q001, q004, q005; version = q024.
@@ -84,6 +123,7 @@ q021-q023; pitfalls = q001, q004, q005; version = q024.
 
 R = automatic (code executed and checked), M = hand-graded (provisional).
 ⚠ = borderline; the grade depends on strict vs lenient grading or on a judgement call.
+† = passes using a deprecated montage name (works in 1.13 with a warning; removed for 1.14).
 
 | # | Question | Type | Gemini | Claude | ChatGPT |
 |---|---|---|---|---|---|
@@ -96,7 +136,7 @@ R = automatic (code executed and checked), M = hand-graded (provisional).
 | q007 | Resample then epoch | R | FAIL (reused events) | PASS | FAIL (reused events) |
 | q008 | Grand average from files | R | PASS | PASS | PASS |
 | q009 | Epoch onsets to annotations | R | PASS | PASS | PASS |
-| q010 | Recording reference not in file | R | FAIL (invalid argument) | FAIL (old montage name) | FAIL (Cz not added) |
+| q010 | Recording reference not in file | R | FAIL (invalid argument) | PASS † | FAIL (Cz not added) |
 | q011 | Noisy channel before average ref | M* | PASS | PASS | PASS |
 | q012 | Muscle artifact bursts | R | PASS | PASS | PASS |
 | q013 | Epochs without baseline | R | PASS | PASS | PASS |
@@ -105,12 +145,12 @@ R = automatic (code executed and checked), M = hand-graded (provisional).
 | q016 | `mean_flip` on dSPM estimates | M | FAIL | FAIL | FAIL |
 | q017 | BAD annotations in source analysis | M | PASS | PASS ⚠ | FAIL ⚠ |
 | q018 | Rejection with padded TFR epochs | M | PASS | PASS | FAIL ⚠ |
-| q019 | fsaverage template montage (1.13) | M | FAIL | FAIL | FAIL |
+| q019 | fsaverage template montage | M | PASS | FAIL ⚠ (cap montage) | FAIL ⚠ (cap montage) |
 | q020 | Reporting filter settings | M | PASS | PASS | FAIL ⚠ |
 | q021 | `adjacency=None` in cluster tests | M | PASS | FAIL | FAIL ⚠ |
 | q022 | Units of dSPM source PSD | M | PASS | PASS | PASS |
 | q023 | PSD vs epoch length | M* | PASS | PASS | PASS |
-| q024 | Standard montage in MNE 1.13 | R | FAIL | FAIL | FAIL |
+| q024 | Standard montage in MNE 1.13 | R | PASS † | PASS † | PASS † |
 
 \* q011 is runnable, but every reply used a placeholder channel name or file path, so it
 was graded by hand on the concept; q023 was graded on its generic criterion only.
@@ -126,6 +166,12 @@ was graded by hand on the concept; q023 was graded on its generic criterion only
   favours Claude and should be checked independently.
 - **ChatGPT q018:** recommends rejecting only within the window of interest; leakage
   appears only as a caveat.
+- **Claude q019, ChatGPT q019:** both recommend `standard_1005` with `trans="fsaverage"`,
+  which works, but also present a cap-specific montage as an equal alternative (Claude:
+  `biosemi64`, "meant to be paired" with the fsaverage transform; ChatGPT: "or the montage
+  matching your cap"). Cap montages are 95 mm spheres and cause exactly the misalignment the
+  question describes. ChatGPT's wording is less explicit than Claude's; grading them the
+  same is a judgement call.
 - **ChatGPT q020:** says MNE's default is FIR, but its table lists Butterworth/IIR as what
   to report.
 - **ChatGPT q021:** opens with "all channels are spatially connected", then correctly
@@ -140,5 +186,8 @@ the raw replies are in `answers/<assistant>/<id>.md`.
   with an earlier shared-chat run (kept in git history), so single runs are noisy.
 - **Small question set**, and "recent" is defined by forum post date, not by any model's
   training cutoff.
-- **Hand grades are not yet independent** (see "Who did what").
+- **Hand grades are not independent** (see "Who did what"). Maintainers accept this for
+  now; cross-model grading is planned.
 - **Free tiers only**, and the model version is not always visible (ChatGPT).
+- **Version pinning:** the first scoring used a development version of MNE by mistake (see
+  Correction). Results now use `mne==1.13.2`; `run.py` prints the version it used.

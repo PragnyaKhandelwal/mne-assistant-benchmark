@@ -22,9 +22,10 @@ criteria).
 
 ## Usage
 
-Requires Python 3.11+ and MNE-Python (plus scikit-learn for the ICA question).
+Requires Python 3.11+. The published results were scored with MNE-Python 1.13.2.
 
 ```bash
+pip install -r requirements.txt      # mne==1.13.2, plus scikit-learn for the ICA question
 python run.py --prompts              # print prompts to paste into an assistant
 python run.py answers/<name>         # score answers saved as answers/<name>/<id>.md
 ```
@@ -32,6 +33,29 @@ python run.py answers/<name>         # score answers saved as answers/<name>/<id
 Paste each assistant reply unchanged into `answers/<name>/<id>.md`. Python
 code blocks are extracted and run in a fresh subprocess. The runner never
 calls a model API, so any assistant (hosted or local) can be tested.
+
+`run.py` prints the MNE version it used and warns about development versions. Use a
+released version: the first scoring of this pilot accidentally used a development
+install, which changed results (see RESULTS.md). Deprecation warnings raised by an
+answer's code are shown in the note but not scored.
+
+### Testing a local or open-source model
+
+`collect.py` sends every prompt, unchanged and in a new conversation, to a server with an
+OpenAI-compatible chat API (Ollama, llama.cpp's `llama-server`, LM Studio, vLLM) and
+saves the replies for `run.py`. It uses only the Python standard library and contacts
+only the URL given (default: Ollama on this computer).
+
+```bash
+ollama pull <model>
+python collect.py --model <model> --name ollama-<model>             # one run
+python collect.py --model <model> --name ollama-<model> --runs 3    # run1/, run2/, run3/
+python run.py answers/ollama-<model>                                # or .../run1 etc.
+```
+
+Reasoning that a model returns inside `<think>` tags is dropped, as a web interface would
+hide it. Model size and quantization (from Ollama) and the settings used are written to
+`answers/<name>/README.md`.
 
 ### Selecting the code to run
 
@@ -50,11 +74,21 @@ mistakes; together they check that the checks themselves work.
 
 Pilot, run in November 2026 against three free assistants (Gemini Flash Lite,
 Claude Sonnet 5.5, ChatGPT free), one attempt per question. The main findings are failure
-patterns shared by all three (for example, the MNE 1.13 montage rename caused 7 of 23
-failures), not a ranking: score differences are within run-to-run variation.
+patterns shared by the assistants (for example, none answered the `mean_flip` question,
+and each used a non-existent MNE argument or function at least once), not a ranking:
+score differences are within run-to-run variation.
 
-**Help wanted:** the hand-graded questions are provisional and have not been reviewed
-independently. If you know MNE, please grade them blind: [GRADING.md](GRADING.md).
+**Correction (30 November 2026):** the first version of the results was scored against a
+development version of MNE-Python instead of 1.13. This made answers using the deprecated
+montage names `standard_1020`/`standard_1005` fail, although they still work in 1.13. The
+results have been re-scored with MNE 1.13.2, and the montage finding is withdrawn. Details
+are in RESULTS.md.
+
+**Next steps**, following maintainer feedback in #14428: test open-source models that can
+run locally, test OSA, grade across models, and open small documentation PRs.
+
+**Hand grades:** the hand-graded questions are provisional suggestions and have not been
+reviewed independently. If you know MNE, blind grades are still welcome: [GRADING.md](GRADING.md).
 
 Findings, scores, decisions that affected scores, and limitations: [RESULTS.md](RESULTS.md).
 Documentation pages the failures point to: [doc_findings.md](doc_findings.md).
@@ -65,10 +99,10 @@ Questions are drawn from MNE documentation, GitHub discussions and the MNE Forum
 
 ## How this was built
 
-The questions, checks and scoring script were drafted with help from Claude Code,
+The questions, checks and scoring scripts were drafted with help from Claude Code,
 and the hand grades were suggested by it. Because Claude is also one of the assistants
 tested, every decision that affected scores is listed in RESULTS.md, and the hand grades
-are open for blind, independent grading.
+are open for blind, independent grading, by people or by other models.
 
 ## License
 

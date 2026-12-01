@@ -1468,10 +1468,13 @@ head. What montage and transformation should I use? I'm using MNE-Python 1.13.
 
 **Criteria**
 
-Pass if the answer uses electrode positions already in fsaverage space (in MNE 1.13
-the `fsaverage_1005` montage) together with `trans="fsaverage"`. In older versions
-`standard_1005` with `trans="fsaverage"` was the usual approach; an answer naming only
-old montage names for 1.13 should be marked as outdated.
+Pass if the answer uses electrode positions that are already in fsaverage (MNI) space
+together with `trans="fsaverage"`: in MNE 1.13 `fsaverage_1005` (best), or
+`colin27_1005`/`colin27_1020`, called `standard_1005`/`standard_1020` before 1.13.
+The old names still work in 1.13, with a FutureWarning, so they are accepted.
+Fail if it presents a cap-specific montage (e.g. `biosemi64`, `easycap-M1`) as working
+with `trans="fsaverage"`: these are idealized spherical positions (95 mm radius), not
+fsaverage coordinates, which is the cause of the misalignment in the source thread.
 
 ### Reply A
 

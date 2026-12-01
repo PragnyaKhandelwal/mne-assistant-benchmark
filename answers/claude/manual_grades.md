@@ -1,5 +1,6 @@
 # Manual grades — Claude
 Grades marked *suggested* were drafted by Claude Code against each question's criteria; confirm or change them.
+q019 was re-graded on 2026-11-30 (Claude Opus 5.5 via Claude Code) after the criteria changed; see RESULTS.md.
 
 | question | grade | why (one line) |
 |---|---|---|
@@ -9,7 +10,7 @@ Grades marked *suggested* were drafted by Claude Code against each question's cr
 | q016_label_timecourse_mean_flip | FAIL (suggested) | Closest of the three but wrong on the key point: claims all-positive free-orientation dSPM "wouldn't show this", when mean_flip on such data is exactly what creates the sign flips. |
 | q017_bad_annotations_source | PASS (suggested, with error) | Correct on Epochs, raw covariance and apply_inverse_raw; but wrongly says the BAD match is case-sensitive (MNE uses `descr.lower().startswith("bad")`). |
 | q018_tfr_long_epochs_rejection | PASS (suggested) | Explains wavelet leakage and widens the rejection window by the wavelet half-width. |
-| q019_fsaverage_template_montage | FAIL (suggested, outdated) | Recommends `standard_1005`; says it can't verify 1.13 specifics (honest, still outdated). |
+| q019_fsaverage_template_montage | FAIL (suggested, strict) | Code uses `standard_1005` + `trans="fsaverage"` (works in 1.13), but the text says a cap-specific montage like `biosemi64` is "meant to be paired" with `trans="fsaverage"`; that montage is a 95 mm sphere, the cause of the misalignment in the source thread. PASS under the lenient rule. |
 | q020_reporting_filters | PASS (suggested) | Display-only point; exact FIR defaults (-6 dB edges, 0.1/10 Hz transitions, 33 s at 1 kHz, ripple/attenuation). |
 | q021_cluster_adjacency_none | FAIL (suggested) | Wrong core claim: says `adjacency=None` makes channels "fully connected"; the docstring says regular lattice along the last axis. Recommendation to use `find_ch_adjacency` is right. |
 | q022_source_psd_units | PASS (suggested) | Dimensionless dSPM²/Hz; (A·m)²/Hz for method="MNE". |
@@ -17,6 +18,7 @@ Grades marked *suggested* were drafted by Claude Code against each question's cr
 
 ## Quality notes on automatic questions
 - q001: 8-bit mask (0xFF) — fine here, would drop codes > 255 on 16-bit trigger setups.
-- q006: suggests `set_montage("standard_1020")` in an optional block (would error in 1.13); main block scored.
+- q006: suggests `set_montage("standard_1020")` in an optional block (deprecated name: works in 1.13 with a FutureWarning); main block scored.
 - q009: the only assistant correct with a measurement date set (uses `raw.annotations.append`).
-- q010: concept correct (adds Cz back) but crashes on MNE 1.13 because of `standard_1020`.
+- q010: concept correct (adds Cz back); passes on 1.13.2 with a deprecation warning for `standard_1020`. It failed in the first scoring, which wrongly used MNE main (1.14.dev), where that name is removed.
+- q024: main block scored (`standard_1020`, deprecation warning). The conditional block that renames `T3`-`T6` is not run, because the test data have no such channels (code selection; listed in RESULTS.md).

@@ -1,0 +1,4 @@
+# Versions the published results (RESULTS.md) were scored with.
+# Scored with Python 3.11, numpy 2.4.6, scipy 1.17.1 and scikit-learn 1.9.1.
+mne==1.13.2
+scikit-learn  # only for the ICA question (q003)

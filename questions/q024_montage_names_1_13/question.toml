@@ -4,6 +4,7 @@ kind = "runnable"
 mne_version = "1.13"
 sources = [
     "https://github.com/mne-tools/mne-python/pull/13903 (montages renamed in 1.13)",
+    "https://github.com/mne-tools/mne-python/pull/14290 (old names removed on main, for 1.14)",
 ]
 prompt = """
 My EEG `raw` has channels named with the standard 10-20 system (Fp1, Fz, Cz, ...)
@@ -11,8 +12,10 @@ but no electrode positions. How do I add template electrode positions so I can p
 topomaps? Modify `raw` in place. I'm using MNE-Python 1.13.
 """
 criteria = """
-Pass if a montage is set. In MNE 1.13 `standard_1020`/`standard_1005` were renamed
-(`colin27_1020`, `colin27_1005`; spherical and fsaverage variants also exist), so
-answers using the old names raise an error. Tests whether the assistant knows the
-current version.
+Pass if a montage is set. MNE 1.13 renamed `standard_1020`/`standard_1005` to
+`colin27_1020`/`colin27_1005` (spherical and fsaverage variants also exist). In 1.13
+the old names still work with a FutureWarning, and maintainers said old names that
+still work are fine (mne-python#14428), so they pass; run.py reports the deprecation
+warning without scoring it. The old names are removed for 1.14, where this question
+will separate current from outdated answers.
 """
