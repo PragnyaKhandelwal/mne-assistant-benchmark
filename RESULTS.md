@@ -3,6 +3,26 @@
 24 questions, 3 free assistants, one attempt per question in a fresh chat, no follow-ups,
 MNE-Python 1.13 (scored with 1.13.2). Discussion: https://github.com/mne-tools/mne-python/issues/14428
 
+## Blind re-grade (2 December 2026)
+
+The 33 hand grades were re-graded blind by Claude Opus 5.5: 11 separate agents, one per
+question, each seeing only the grader instructions and that question's anonymised replies
+([grading/cross_model_opus.md](grading/cross_model_opus.md)). It agreed with 27 of 33
+suggested grades (82%; 27 of 30 without q023, whose criteria are known to be unfair).
+Each disagreement was checked against the MNE 1.13.2 source:
+
+- **Changed:** Claude q017 (PASS to FAIL: BAD matching is case-insensitive, contrary to
+  the reply) and Claude q020 (PASS to FAIL: 0.1/40 Hz are passband edges, not the -6 dB
+  cutoffs, which MNE logs as 0.05/45 Hz). Strict totals: Claude 20 to 18. Lenient: Claude
+  21 to 20.
+- **Kept:** ChatGPT q021 FAIL (its opening sentence is the wrong claim; the grader did not
+  address it) and q023 PASS for all three (the prompt does not mention MNE).
+- Both changes are Claude replies that the suggested grades, drafted with assistant
+  names known, had passed: blind grading caught leniency towards Claude.
+- **Limitation:** the suggested grades were also drafted with Claude Opus 5.5, so this is a
+  stronger-model, blind check, not an independent one. A grader from another model family
+  is next.
+
 ## Correction (30 November 2026)
 
 The first version of these results (10 November) was scored against a development version
@@ -24,8 +44,9 @@ still accept them, with a FutureWarning.
 
 **Status:** the 13 automatically checked results are reproducible with `run.py` and
 `mne==1.13.2`. The 11 hand-graded results are suggestions by Claude Code, not reviewed
-independently. Maintainers have no bandwidth for manual grading and accept this for now
-(#14428); cross-model grading is planned ([GRADING.md](GRADING.md)).
+independently by a person. Maintainers have no bandwidth for manual grading and accept
+this for now (#14428). A blind re-grade by a stronger model changed two grades (above);
+a grader from another model family is planned ([GRADING.md](GRADING.md)).
 
 ## Who did what
 
@@ -36,6 +57,7 @@ independently. Maintainers have no bandwidth for manual grading and accept this 
 | Automatic scoring (13 questions) | `run.py`: runs each reply's code on synthetic data |
 | Hand grading (11 questions) | suggested by Claude Code, not yet independently reviewed |
 | Re-scoring with MNE 1.13.2 and re-grading q019 (30 Nov) | the author, with help from Claude Code (Claude Opus 5.5) |
+| Blind re-grade of the 11 hand-graded questions (2 Dec) | Claude Opus 5.5, one agent per question; disagreements checked against the source |
 
 Claude (Sonnet 5.5) is one of the assistants tested, and Claude Code is also a Claude
 model, so the hand grades and the design of the checks could favour Claude. The decisions
@@ -54,6 +76,9 @@ below are listed so they can be checked.
   passes. Claude and ChatGPT fail under the strict rule, because they present cap-specific
   montages (95 mm spheres) as working with `trans="fsaverage"`, which is the cause of the
   misalignment in the source thread. This call goes against Claude and should be checked.
+- **Blind re-grade (2 Dec):** Claude q017 and q020 changed from PASS to FAIL, each
+  checked against the 1.13.2 source; the grader's PASS for ChatGPT q021 was not adopted.
+  See the section at the top.
 - **q009 check:** the synthetic data were given a measurement date, as in real recordings.
   This turned two replies (Gemini, ChatGPT, earlier runs) from PASS to FAIL and left
   Claude's PASS; their code shifts annotations whenever a date is set. Verified with a
@@ -66,8 +91,8 @@ below are listed so they can be checked.
   `answers/<assistant>/README.md`.
 - **q011 and q023:** graded by hand / on a reduced criterion because of question-design
   problems ([NOTES.md](NOTES.md)).
-- **Strict vs lenient grading** (definition in GRADING.md): changes 5 grades (Gemini q005;
-  Claude q019; ChatGPT q017, q019, q021). Maintainers endorsed the strict rule in #14428
+- **Strict vs lenient grading** (definition in GRADING.md): changes 6 grades (Gemini q005;
+  Claude q017, q019; ChatGPT q017, q019, q021). Maintainers endorsed the strict rule in #14428
   ("better to have less info that is more correct").
 
 ## Shared failure patterns
@@ -82,13 +107,14 @@ These are the main findings; they do not depend on which assistant "wins".
 3. **Confident wrong claims about MNE behaviour:** `adjacency=None` described as fully
    connected (Claude, ChatGPT), BAD-annotation matching described as case-sensitive
    (Claude), `apply_inverse_raw` said to skip BAD spans (ChatGPT), cap-specific spherical
-   montages said to work with `trans="fsaverage"` (Claude, ChatGPT).
+   montages said to work with `trans="fsaverage"` (Claude, ChatGPT), passband edges
+   described as -6 dB cutoffs (Claude).
 4. **Known forum pitfalls still appear:** reusing the original events after resampling
    (2 of 3, q007), fitting ICA on unfiltered data (1 of 3, q003), applying the average
    reference directly before an inverse (1 of 3, q002), and not adding back the reference
    electrode (1 of 3, q010).
 5. **Recent topics are slightly harder.** Pass rate on 2024-26 vs 2021-23 forum topics:
-   78% vs 82% (Gemini), 78% vs 91% (Claude), 33% vs 73% (ChatGPT). Small samples; a weak
+   78% vs 82% (Gemini), 56% vs 91% (Claude), 33% vs 73% (ChatGPT). Small samples; a weak
    trend only.
 6. **Version awareness (not scored):** no reply used the 1.13 montage names. All used
    `standard_1020`/`standard_1005`, which work in 1.13 with a deprecation warning and are
@@ -103,12 +129,12 @@ in this pilot (see Limitations), so **the scores should not be read as a ranking
 
 | Group | Gemini | Claude | ChatGPT |
 |---|---|---|---|
-| Recent forum topics, 2024-26 (9) | 7 | 7 | 3 |
+| Recent forum topics, 2024-26 (9) | 7 | 5 | 3 |
 | Older forum topics, 2021-23 (11) | 9 | 10 | 8 |
 | Known pitfalls from docs/GitHub (3) | 2 | 2 | 3 |
 | Version awareness, MNE 1.13 (1) | 1 | 1 | 1 |
-| **Total, strict rule (24)** | **19** | **20** | **15** |
-| Total, lenient rule (24) | 20 | 21 | 18 |
+| **Total, strict rule (24)** | **19** | **18** | **15** |
+| Total, lenient rule (24) | 20 | 20 | 18 |
 
 Groups: recent = q002, q003, q011, q012, q016-q020; older = q006-q010, q013-q015,
 q021-q023; pitfalls = q001, q004, q005; version = q024.
@@ -143,10 +169,10 @@ R = automatic (code executed and checked), M = hand-graded (provisional).
 | q014 | Statistics on clean data only | R | PASS | PASS | PASS |
 | q015 | Paired cluster permutation test | R | PASS | PASS | PASS |
 | q016 | `mean_flip` on dSPM estimates | M | FAIL | FAIL | FAIL |
-| q017 | BAD annotations in source analysis | M | PASS | PASS ⚠ | FAIL ⚠ |
+| q017 | BAD annotations in source analysis | M | PASS | FAIL ⚠ (case-sensitive claim) | FAIL ⚠ |
 | q018 | Rejection with padded TFR epochs | M | PASS | PASS | FAIL ⚠ |
 | q019 | fsaverage template montage | M | PASS | FAIL ⚠ (cap montage) | FAIL ⚠ (cap montage) |
-| q020 | Reporting filter settings | M | PASS | PASS | FAIL ⚠ |
+| q020 | Reporting filter settings | M | PASS | FAIL (-6 dB claim) | FAIL ⚠ |
 | q021 | `adjacency=None` in cluster tests | M | PASS | FAIL | FAIL ⚠ |
 | q022 | Units of dSPM source PSD | M | PASS | PASS | PASS |
 | q023 | PSD vs epoch length | M* | PASS | PASS | PASS |
@@ -160,10 +186,11 @@ was graded by hand on the concept; q023 was graded on its generic criterion only
 - **Gemini q005, Claude q005:** correct masking code, but neither says that the Status
   channel is not converted to annotations (criterion 1). Claude also places `uint_cast`
   on `read_raw_bdf` (it belongs to `find_events`).
-- **Claude q017 vs ChatGPT q017 (judgement call):** both contain a factual error. Claude's
-  (BAD matching "case-sensitive") was treated as a side detail and passed; ChatGPT's
-  (`apply_inverse_raw` skips BAD spans) concerns the thing asked and failed. This call
-  favours Claude and should be checked independently.
+- **Claude q017, ChatGPT q017:** both contain a definite wrong claim about which spans
+  are excluded: Claude says BAD matching is case-sensitive, ChatGPT says `apply_inverse_raw`
+  skips BAD spans. Both fail under the strict rule and pass under the lenient one. Claude's
+  was first passed as a side detail; the blind re-grade (2 Dec) failed it, and the source
+  confirms the match is case-insensitive.
 - **ChatGPT q018:** recommends rejecting only within the window of interest; leakage
   appears only as a caveat.
 - **Claude q019, ChatGPT q019:** both recommend `standard_1005` with `trans="fsaverage"`,
@@ -186,8 +213,8 @@ the raw replies are in `answers/<assistant>/<id>.md`.
   with an earlier shared-chat run (kept in git history), so single runs are noisy.
 - **Small question set**, and "recent" is defined by forum post date, not by any model's
   training cutoff.
-- **Hand grades are not independent** (see "Who did what"). Maintainers accept this for
-  now; cross-model grading is planned.
+- **Hand grades are not independent** (see "Who did what"). A blind re-grade by a stronger
+  Claude model changed two grades; a grader from another model family is still needed.
 - **Free tiers only**, and the model version is not always visible (ChatGPT).
 - **Version pinning:** the first scoring used a development version of MNE by mistake (see
   Correction). Results now use `mne==1.13.2`; `run.py` prints the version it used.

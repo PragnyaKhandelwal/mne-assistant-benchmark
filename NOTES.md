@@ -32,7 +32,12 @@ write-up can report them honestly.
 - **q023 (open):** the prompt never says MNE, so the criterion about MNE's default
   estimators (Welch for raw, multitaper for epochs) can't fairly be expected. Graded on the
   generic criterion (frequency resolution ~ 1/T) for this pilot; for the next version, name
-  MNE and the functions used in the prompt.
+  MNE and the functions used in the prompt. The blind re-grade (2 Dec) failed all three
+  replies on this criterion, confirming the problem.
+- **Criteria review (open, 2 Dec):** the blind graders suggested clarifications for most
+  hand-graded questions (for example q004 padding length, q017 case-insensitive BAD
+  matching, q020 passband edge vs -6 dB cutoff). The list is in
+  [grading/cross_model_opus.md](grading/cross_model_opus.md); apply it before the next run.
 - **Self-contradiction rule (grading):** a reply that states a wrong answer to the asked
   question as a definitive claim fails, even if it also states the right one elsewhere
   (applied to ChatGPT q017 and q021).

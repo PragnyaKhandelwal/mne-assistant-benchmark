@@ -9,8 +9,13 @@ circularity for now (mne-tools/mne-python#14428). To make the grades less depend
 one model, the next step is **cross-model grading**: the blind sheet is graded by models
 other than the one that wrote the replies. Maintainers suggested a stronger model as
 the grader for a weaker one (for example Fable or Opus grading Sonnet), and a grader from
-another model family will be added. Agreement with the suggested grades will be
-reported, and each disagreement checked against the MNE source or documentation.
+another model family will be added. Agreement with the suggested grades is reported,
+and each disagreement checked against the MNE source or documentation.
+
+**Done so far:** a blind re-grade by Claude Opus 5.5 (2 December 2026), one agent per
+question: 27 of 33 grades agreed, and two Claude grades changed to FAIL after checking
+the source ([grading/cross_model_opus.md](grading/cross_model_opus.md)). The suggested
+grades were also drafted with Opus 5.5, so a grader from another model family is next.
 
 Independent human grades are still very welcome, even for a single question.
 

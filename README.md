@@ -92,8 +92,9 @@ The first documentation PR based on these findings is merged
 ([#14628](https://github.com/mne-tools/mne-python/pull/14628),
 [#14629](https://github.com/mne-tools/mne-python/pull/14629)); see doc_findings.md.
 
-**Hand grades:** the hand-graded questions are provisional suggestions and have not been
-reviewed independently. If you know MNE, blind grades are still welcome: [GRADING.md](GRADING.md).
+**Hand grades:** the hand-graded questions are provisional. A blind re-grade by a stronger
+model changed two grades (see RESULTS.md); they have not been reviewed by a person or by a
+model from another family. If you know MNE, blind grades are still welcome: [GRADING.md](GRADING.md).
 
 Findings, scores, decisions that affected scores, and limitations: [RESULTS.md](RESULTS.md).
 Documentation pages the failures point to: [doc_findings.md](doc_findings.md).
