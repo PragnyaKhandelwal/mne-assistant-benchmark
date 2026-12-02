@@ -87,6 +87,11 @@ are in RESULTS.md.
 **Next steps**, following maintainer feedback in #14428: test open-source models that can
 run locally, test OSA, grade across models, and open small documentation PRs.
 
+The first documentation PR based on these findings is merged
+([#14621](https://github.com/mne-tools/mne-python/pull/14621)), and two more are open
+([#14628](https://github.com/mne-tools/mne-python/pull/14628),
+[#14629](https://github.com/mne-tools/mne-python/pull/14629)); see doc_findings.md.
+
 **Hand grades:** the hand-graded questions are provisional suggestions and have not been
 reviewed independently. If you know MNE, blind grades are still welcome: [GRADING.md](GRADING.md).
 
