@@ -92,9 +92,9 @@ Three documentation PRs based on these findings are merged
 [#14628](https://github.com/mne-tools/mne-python/pull/14628),
 [#14629](https://github.com/mne-tools/mne-python/pull/14629)); see doc_findings.md.
 
-**Hand grades:** the hand-graded questions are provisional. A blind re-grade by a stronger
-model changed two grades (see RESULTS.md); they have not been reviewed by a person or by a
-model from another family. If you know MNE, blind grades are still welcome: [GRADING.md](GRADING.md).
+**Hand grades:** the hand-graded questions are provisional. Two blind model graders were
+used (Claude Opus 5.5, which changed two grades, and Gemini 3.5 Flash from another model
+family, which changed none; see RESULTS.md). No person has reviewed them yet. If you know MNE, blind grades are still welcome: [GRADING.md](GRADING.md).
 
 Findings, scores, decisions that affected scores, and limitations: [RESULTS.md](RESULTS.md).
 Documentation pages the failures point to: [doc_findings.md](doc_findings.md).

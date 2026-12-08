@@ -38,6 +38,10 @@ write-up can report them honestly.
   hand-graded questions (for example q004 padding length, q017 case-insensitive BAD
   matching, q020 passband edge vs -6 dB cutoff). The list is in
   [grading/cross_model_opus.md](grading/cross_model_opus.md); apply it before the next run.
+- **Open, disputed by both blind graders (8 Dec):** ChatGPT q021 (both passed it despite
+  the wrong opening sentence; decide how the self-contradiction rule applies) and q023
+  (both failed all three on the MNE-defaults criterion). q022's criterion should make the
+  `method="MNE"` contrast optional ([grading/cross_model_gemini.md](grading/cross_model_gemini.md)).
 - **Self-contradiction rule (grading):** a reply that states a wrong answer to the asked
   question as a definitive claim fails, even if it also states the right one elsewhere
   (applied to ChatGPT q017 and q021).

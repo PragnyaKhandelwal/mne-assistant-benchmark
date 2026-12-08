@@ -15,7 +15,10 @@ and each disagreement checked against the MNE source or documentation.
 **Done so far:** a blind re-grade by Claude Opus 5.5 (2 December 2026), one agent per
 question: 27 of 33 grades agreed, and two Claude grades changed to FAIL after checking
 the source ([grading/cross_model_opus.md](grading/cross_model_opus.md)). The suggested
-grades were also drafted with Opus 5.5, so a grader from another model family is next.
+grades were also drafted with Opus 5.5. A grader from another family, Gemini 3.5 Flash
+(8 December 2026), agreed with 23 of 33 and changed no grade after checking
+([grading/cross_model_gemini.md](grading/cross_model_gemini.md)). To repeat it, see
+[grading/grade_gemini.py](grading/grade_gemini.py).
 
 Independent human grades are still very welcome, even for a single question.
 

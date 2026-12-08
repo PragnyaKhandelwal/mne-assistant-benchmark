@@ -20,8 +20,13 @@ Each disagreement was checked against the MNE 1.13.2 source:
 - Both changes are Claude replies that the suggested grades, drafted with assistant
   names known, had passed: blind grading caught leniency towards Claude.
 - **Limitation:** the suggested grades were also drafted with Claude Opus 5.5, so this is a
-  stronger-model, blind check, not an independent one. A grader from another model family
-  is next.
+  stronger-model, blind check, not an independent one.
+- **Cross-family check (8 Dec):** Gemini 3.5 Flash graded the same blind packets
+  ([grading/cross_model_gemini.md](grading/cross_model_gemini.md)). It agreed with 23 of
+  33 current grades (23 of 30 without q023). Every disagreement was checked; none changed
+  a grade, mostly because Gemini applied the instructions loosely (passing replies for
+  not contradicting a criterion, failing them for side details). Two items are disputed
+  by both blind graders and stay open: ChatGPT q021 and q023.
 
 ## Correction (30 November 2026)
 
@@ -45,8 +50,8 @@ still accept them, with a FutureWarning.
 **Status:** the 13 automatically checked results are reproducible with `run.py` and
 `mne==1.13.2`. The 11 hand-graded results are suggestions by Claude Code, not reviewed
 independently by a person. Maintainers have no bandwidth for manual grading and accept
-this for now (#14428). A blind re-grade by a stronger model changed two grades (above);
-a grader from another model family is planned ([GRADING.md](GRADING.md)).
+this for now (#14428). A blind re-grade by a stronger model changed two grades, and a
+blind grader from another model family (Gemini) changed none (above).
 
 ## Who did what
 
@@ -58,6 +63,7 @@ a grader from another model family is planned ([GRADING.md](GRADING.md)).
 | Hand grading (11 questions) | suggested by Claude Code, not yet independently reviewed |
 | Re-scoring with MNE 1.13.2 and re-grading q019 (30 Nov) | the author, with help from Claude Code (Claude Opus 5.5) |
 | Blind re-grade of the 11 hand-graded questions (2 Dec) | Claude Opus 5.5, one agent per question; disagreements checked against the source |
+| Cross-family blind grading (8 Dec) | Gemini 3.5 Flash via the Gemini API; disagreements checked against the source |
 
 Claude (Sonnet 5.5) is one of the assistants tested, and Claude Code is also a Claude
 model, so the hand grades and the design of the checks could favour Claude. The decisions
@@ -213,8 +219,8 @@ the raw replies are in `answers/<assistant>/<id>.md`.
   with an earlier shared-chat run (kept in git history), so single runs are noisy.
 - **Small question set**, and "recent" is defined by forum post date, not by any model's
   training cutoff.
-- **Hand grades are not independent** (see "Who did what"). A blind re-grade by a stronger
-  Claude model changed two grades; a grader from another model family is still needed.
+- **Hand grades are not independent of models** (see "Who did what"). Two blind model
+  graders (Claude Opus 5.5 and Gemini 3.5 Flash) were used; no person has reviewed them.
 - **Free tiers only**, and the model version is not always visible (ChatGPT).
 - **Version pinning:** the first scoring used a development version of MNE by mistake (see
   Correction). Results now use `mne==1.13.2`; `run.py` prints the version it used.
