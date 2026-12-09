@@ -28,6 +28,36 @@ Each disagreement was checked against the MNE 1.13.2 source:
   not contradicting a criterion, failing them for side details). Two items are disputed
   by both blind graders and stay open: ChatGPT q021 and q023.
 
+## Open models (9 December 2026)
+
+Two small open models, run locally with Ollama 0.40.21 on a laptop CPU (Q4_K_M
+quantisation, server-default temperature, no system prompt, new conversation per
+question), **three runs each** of all 24 questions. Scored with MNE 1.13.2.
+
+| | Qwen2.5-Coder 7B | Llama 3.1 8B |
+|---|---|---|
+| Automatic (13), run 1 / 2 / 3 | 0 / 0 / 1 | 0 / 0 / 1 |
+| Hand-graded (11), run 1 / 2 / 3 | 0 / 0 / 0 | 0 / 0 / 0 |
+| **Total (24), best run** | **1** | **1** |
+
+- The two passes are single lucky runs, not stable abilities: Qwen passed q014 only in
+  run 3 and Llama passed q001 only in run 3. No question passed in more than one run.
+- **Automatic failures:** invented functions or arguments (about a third of Qwen's and
+  half of Llama's failures, e.g. `mne.read_evoked`, `mne.channels.read_montage`,
+  `find_events(threshold=...)`); placeholder file paths instead of the variables the
+  prompt provides (10 of Qwen's 39 runs: it ignores `raw`/`fnames`); code that runs but
+  gets the science wrong (data left in µV, ICA on unfiltered data, events not resampled
+  with the data, baseline still applied); and syntax errors (Llama).
+- **Hand-graded:** all 66 replies fail, graded blind by Claude Opus 5.5 and Gemini 3.5
+  Flash, who agree on 62 of 63 (Gemini's grade for Llama q023 is pending, daily quota).
+  The one disagreement was checked against the source and kept as FAIL. Details and
+  recurring errors: [grading/open_models.md](grading/open_models.md).
+- One Llama q011 reply calls `mne.datasets.sample.data_path()`, which starts a 1.5 GB
+  download; `run.py` now records a time-out as a FAIL instead of aborting the run.
+- **What this says:** these two 7-8B models at 4-bit quantisation, without documentation
+  in context, are not usable for MNE questions. This is the baseline for testing whether
+  giving a model MNE documentation (llms.txt, retrieval, skills files) helps.
+
 ## Correction (30 November 2026)
 
 The first version of these results (10 November) was scored against a development version
@@ -215,7 +245,8 @@ the raw replies are in `answers/<assistant>/<id>.md`.
 
 ## Limitations
 
-- **One run per question.** Redoing q001-q010 in fresh chats changed five results compared
+- **One run per question** for the three web assistants (three for the open models).
+  Redoing q001-q010 in fresh chats changed five results compared
   with an earlier shared-chat run (kept in git history), so single runs are noisy.
 - **Small question set**, and "recent" is defined by forum post date, not by any model's
   training cutoff.

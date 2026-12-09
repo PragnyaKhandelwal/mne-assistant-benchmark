@@ -56,6 +56,7 @@ def main():
     ap.add_argument("--list-models", action="store_true", help="list models and exit")
     ap.add_argument("--only", nargs="*", default=[], help="question id prefixes")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--packets", help="grade every .md packet in this folder instead of the blind sheet")
     ap.add_argument("--pause", type=float, default=60.0,
                     help="seconds to wait between questions, so the model is not overloaded")
     ap.add_argument("--retries", type=int, default=6,
@@ -78,8 +79,14 @@ def main():
         sys.exit("Give --model (see --list-models).")
 
     out = ROOT / "_private" / "cross_family" / args.model
+    if args.packets:
+        folder = Path(args.packets)
+        out = out / folder.name
+        source = [(f.stem, f.read_text(encoding="utf-8")) for f in sorted(folder.glob("*.md"))]
+    else:
+        source = list(packets())
     out.mkdir(parents=True, exist_ok=True)
-    todo = [(q, t) for q, t in packets()
+    todo = [(q, t) for q, t in source
             if not args.only or any(q.startswith(p) for p in args.only)]
     for n, (qid, text) in enumerate(todo, 1):
         dest = out / f"{qid}.md"
