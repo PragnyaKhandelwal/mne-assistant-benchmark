@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import textwrap
 import tomllib
 import warnings
@@ -100,17 +101,22 @@ def score(answers_dir):
         if q["kind"] == "manual":
             rows.append((q["id"], "manual", "grade by hand, see criteria below"))
             continue
-        try:
-            proc = subprocess.run(
-                [sys.executable, __file__, "--_one", str(q["dir"]), str(answer)],
-                capture_output=True,
-                text=True,
-                timeout=TIMEOUT,
-                env={**os.environ, "MPLBACKEND": "agg", "MNE_BROWSER_BACKEND": "matplotlib"},
-            )
-        except subprocess.TimeoutExpired:
-            rows.append((q["id"], "FAIL", f"answer code did not finish in {TIMEOUT} s"))
-            continue
+        # run in an empty temporary folder, so files the answer code writes
+        # (or placeholder paths it reads) never touch the repository
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            try:
+                proc = subprocess.run(
+                    [sys.executable, str(Path(__file__).resolve()), "--_one",
+                     str(q["dir"].resolve()), str(answer.resolve())],
+                    capture_output=True,
+                    text=True,
+                    timeout=TIMEOUT,
+                    cwd=tmp,
+                    env={**os.environ, "MPLBACKEND": "agg", "MNE_BROWSER_BACKEND": "matplotlib"},
+                )
+            except subprocess.TimeoutExpired:
+                rows.append((q["id"], "FAIL", f"answer code did not finish in {TIMEOUT} s"))
+                continue
         try:
             passed, msg = json.loads(proc.stdout.strip().splitlines()[-1])
         except (IndexError, ValueError):
