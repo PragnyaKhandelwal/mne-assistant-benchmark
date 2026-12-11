@@ -11,8 +11,13 @@ python collect.py --model qwen3:8b --name ollama-qwen3-8b
 python collect.py --model qwen3:8b --name ollama-qwen3-8b --runs 3
 python collect.py --model qwen3:8b --name ollama-qwen3-8b --only q007,q016
 python collect.py --model my-model --name llamacpp-my-model --base-url http://localhost:8080/v1
+python collect.py --model qwen3:8b --name ollama-qwen3-8b-docs --context context/api_docs
 
 Then score:  python run.py answers/<name>   (answers/<name>/run1, ... with --runs)
+
+With --context DIR, the file DIR/<id>.md (if present) is placed before the prompt as
+documentation to use (see context/build_api_docs.py). Its length counts against the
+model's context window: with Ollama, use a model whose num_ctx is large enough.
 
 Only the final answer is saved: reasoning returned in a separate field or inside
 <think> tags is dropped, as a web interface would hide it. Existing answers are
@@ -27,10 +32,29 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from run import ROOT, load_questions
 
 DEFAULT_URL = "http://localhost:11434/v1"  # Ollama
+CONTEXT_TEMPLATE = """Use the following MNE-Python documentation to answer the question.
+
+<documentation>
+{docs}
+</documentation>
+
+Question:
+{prompt}"""
+
+
+def build_prompt(q, context_dir):
+    prompt = q["prompt"].strip()
+    if context_dir is None:
+        return prompt
+    docs_file = context_dir / f"{q['id']}.md"
+    if not docs_file.exists():
+        return prompt
+    return CONTEXT_TEMPLATE.format(docs=docs_file.read_text(encoding="utf-8").strip(), prompt=prompt)
 
 
 def request_json(url, payload=None, api_key=None, timeout=60):
@@ -77,13 +101,16 @@ def write_readme(out_dir, args, details, saved):
     readme = out_dir / "README.md"
     if not readme.exists():
         temp = args.temperature if args.temperature is not None else "server default"
+        if args.context:
+            mode = f"documentation from {args.context}/<id>.md placed before each prompt"
+        else:
+            mode = "prompt sent unchanged"
         model = args.model + (f" ({', '.join(details)})" if details else "")
         readme.write_text(
             f"Assistant: {args.name} (collected with collect.py)\n"
             f"Model: {model}\n"
             f"Endpoint: {args.base_url} (OpenAI-compatible chat API)\n"
-            f"Mode: new conversation per question, prompt sent unchanged, "
-            f"no system prompt\n"
+            f"Mode: new conversation per question, {mode}, no system prompt\n"
             f"Temperature: {temp}\n\n"
             f"Log:\n",
             encoding="utf-8",
@@ -107,6 +134,7 @@ def main():
     parser.add_argument("--only", default="", help="question ids or prefixes, e.g. q007,q016")
     parser.add_argument("--api-key-env", help="environment variable holding an API key")
     parser.add_argument("--timeout", type=int, default=900, help="seconds per reply")
+    parser.add_argument("--context", help="folder of <id>.md documentation to put before each prompt")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
     args.base_url = args.base_url.rstrip("/")
@@ -125,6 +153,11 @@ def main():
 
     wanted = tuple(s.strip() for s in args.only.split(",") if s.strip())
     questions = [q for q in load_questions() if not wanted or q["id"].startswith(wanted)]
+    context_dir = None
+    if args.context:
+        context_dir = Path(args.context)
+        if not context_dir.is_dir():
+            sys.exit(f"--context folder not found: {context_dir}")
     out_dir = ROOT / "answers" / args.name
     saved = 0
     for run in range(1, args.runs + 1):
@@ -140,7 +173,7 @@ def main():
                 text = ask(
                     args.base_url,
                     args.model,
-                    q["prompt"].strip(),
+                    build_prompt(q, context_dir),
                     args.temperature,
                     api_key,
                     args.timeout,

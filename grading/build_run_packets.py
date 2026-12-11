@@ -1,14 +1,21 @@
-"""Build blind grading packets for repeated runs of one assistant.
+"""Build blind grading packets for the hand-graded questions.
 
-One packet per (assistant, hand-graded question), with that assistant's runs as replies
-A, B, C in shuffled order. Same grader instructions as grading/blind_sheet.md, so the
-grades compare with the pilot grading. The key that maps letters back to runs is written
-to _private/ (gitignored) so graders cannot see it.
+Two layouts, both with the same grader instructions as grading/blind_sheet.md, so the
+grades compare with the pilot grading. Replies are labelled A, B, C, ... in shuffled
+order; the key that maps letters back to answers is written to _private/ (gitignored)
+so graders cannot see it.
+
+Repeated runs of one assistant (answers/<name>/run1..run3): one packet per assistant
+and question, key in _private/open_models_key.json.
 
     python grading/build_run_packets.py OUT_DIR ollama-qwen2.5-coder-7b ollama-llama3.1-8b
 
-Packets go to OUT_DIR/<assistant>/<question>.md; grade them one per fresh grader, e.g.
-with grading/grade_gemini.py --packets OUT_DIR/<assistant>.
+Single answers of several assistants (answers/<name>/<id>.md): one packet per question
+with one reply from each, key in _private/<OUT_DIR name>_key.json.
+
+    python grading/build_run_packets.py --across OUT_DIR ollama-qwen2.5-coder-7b-docs ollama-llama3.1-8b-docs
+
+Grade each packet with a fresh grader, e.g. grading/grade_gemini.py --packets <folder>.
 """
 
 import json
@@ -23,34 +30,69 @@ RUNS = ["run1", "run2", "run3"]
 SEED = 14428
 
 
-def main(out, assistants):
+def instructions():
     prompt = (ROOT / "grading" / "grader_prompt.md").read_text(encoding="utf-8")
-    instructions = prompt.split("\n---\n", 1)[1].strip()
+    return prompt.split("\n---\n", 1)[1].strip()
+
+
+def questions():
+    for prefix in MANUAL:
+        qdir = next((ROOT / "questions").glob(prefix + "_*"))
+        yield qdir.name, tomllib.loads((qdir / "question.toml").read_text(encoding="utf-8"))
+
+
+def write_packet(dest, qid, q, replies):
+    """replies: (label, path of the answer file) pairs, in the order shown."""
+    parts = [f"## {qid}: {q['title']}", "", "**Prompt**", "", q["prompt"].strip(),
+             "", "**Criteria**", "", q["criteria"].strip(), ""]
+    for label, path in replies:
+        parts += [f"### Reply {label}", "", "<details><summary>Show reply</summary>", "",
+                  path.read_text(encoding="utf-8").strip(), "", "</details>", ""]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(instructions() + "\n\n---\n\n" + "\n".join(parts), encoding="utf-8")
+
+
+def save_key(name, key):
+    private = ROOT / "_private"
+    private.mkdir(exist_ok=True)
+    (private / name).write_text(json.dumps(key, indent=1), encoding="utf-8")
+
+
+def by_runs(out, assistants):
     rng = random.Random(SEED)
     key = {}
     for name in assistants:
-        for prefix in MANUAL:
-            qdir = next((ROOT / "questions").glob(prefix + "_*"))
-            q = tomllib.loads((qdir / "question.toml").read_text(encoding="utf-8"))
+        for qid, q in questions():
             runs = RUNS[:]
             rng.shuffle(runs)
-            key.setdefault(name, {})[qdir.name] = dict(zip("ABC", runs))
-            parts = [f"## {qdir.name}: {q['title']}", "", "**Prompt**", "", q["prompt"].strip(),
-                     "", "**Criteria**", "", q["criteria"].strip(), ""]
-            for label, run in zip("ABC", runs):
-                reply = (ROOT / "answers" / name / run / f"{qdir.name}.md").read_text(encoding="utf-8")
-                parts += [f"### Reply {label}", "", "<details><summary>Show reply</summary>", "",
-                          reply.strip(), "", "</details>", ""]
-            dest = out / name / f"{qdir.name}.md"
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text(instructions + "\n\n---\n\n" + "\n".join(parts), encoding="utf-8")
-    private = ROOT / "_private"
-    private.mkdir(exist_ok=True)
-    (private / "open_models_key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+            key.setdefault(name, {})[qid] = dict(zip("ABC", runs))
+            replies = [(label, ROOT / "answers" / name / run / f"{qid}.md")
+                       for label, run in zip("ABC", runs)]
+            write_packet(out / name / f"{qid}.md", qid, q, replies)
+    save_key("open_models_key.json", key)
     print(sum(len(v) for v in key.values()), "packets in", out)
 
 
+def across(out, assistants):
+    rng = random.Random(SEED)
+    letters = "ABCDEFGHIJ"[: len(assistants)]
+    key = {}
+    for qid, q in questions():
+        names = list(assistants)
+        rng.shuffle(names)
+        key[qid] = dict(zip(letters, names))
+        replies = [(label, ROOT / "answers" / name / f"{qid}.md")
+                   for label, name in zip(letters, names)]
+        write_packet(out / f"{qid}.md", qid, q, replies)
+    save_key(f"{out.name}_key.json", key)
+    print(len(key), "packets in", out)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    mode = by_runs
+    if args[:1] == ["--across"]:
+        mode, args = across, args[1:]
+    if len(args) < 2:
         sys.exit(__doc__)
-    main(Path(sys.argv[1]), sys.argv[2:])
+    mode(Path(args[0]), args[1:])

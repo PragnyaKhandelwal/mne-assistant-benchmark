@@ -57,6 +57,18 @@ Reasoning that a model returns inside `<think>` tags is dropped, as a web interf
 hide it. Model size and quantization (from Ollama) and the settings used are written to
 `answers/<name>/README.md`.
 
+**With documentation in context.** `--context DIR` puts `DIR/<id>.md` before each prompt.
+`context/build_api_docs.py` writes `context/api_docs/`: for each question, the MNE API
+reference of every function named in its prompt or criteria, taken from the installed
+(pinned) MNE. That is "oracle" retrieval, an upper bound rather than a realistic setup.
+The prompts get long (up to about 6,500 tokens), and Ollama's default context window
+truncates them silently, so use a variant with a larger window (`context/Modelfile.*`):
+
+```bash
+ollama create qwen2.5-coder-7b-12k -f context/Modelfile.qwen2.5-coder-7b-12k
+python collect.py --model qwen2.5-coder-7b-12k --name ollama-qwen2.5-coder-7b-docs --context context/api_docs
+```
+
 ### Selecting the code to run
 
 Replies often contain several code blocks: the answer, optional extras, alternatives,
