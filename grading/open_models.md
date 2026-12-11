@@ -15,15 +15,15 @@ were collected is in each folder's README). This file covers the 11 hand-graded 
   confirmed as `claude-opus-5-5` from all 22 agent transcripts.
 - **Grader 2: Gemini 3.5 Flash** (API reports `gemini-3.6-flash`), temperature 0, one
   request per packet, with [grade_gemini.py](grade_gemini.py) `--packets`, 60 s between
-  requests. 21 of 22 packets were graded; the free tier allows 20 requests per day per
-  model, so **Llama q023 is still to be graded by Gemini**.
+  requests. The free tier allows 20 requests per day per model, so 21 packets were
+  graded on 9 December and the last one (Llama q023) on 11 December.
 - As before, a grade changes only after a check against the criteria and the MNE 1.13.2
   source, not on a grader's word.
 
 ## Result
 
-**All 66 replies fail.** The graders agree on 62 of the 63 replies both graded (Qwen 32 of
-33, Llama 30 of 30).
+**All 66 replies fail.** The graders agree on 65 of 66 (Qwen 32 of 33, Llama 33 of
+33).
 
 The one disagreement: **Qwen q011 run 3**, which Gemini passed and Opus failed. Kept as
 FAIL. Its code applies the average reference without marking any channel bad, and it never
@@ -51,10 +51,9 @@ effects.
 | q020 reporting filters | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
 | q021 cluster adjacency=None | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
 | q022 source PSD units | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
-| q023 PSD epoch length | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL * |
+| q023 PSD epoch length | FAIL | FAIL | FAIL | FAIL | FAIL | FAIL |
 
 ⚠ = graders disagreed or a grader called it borderline (see above).
-\* Opus only; Gemini grade pending (daily quota).
 
 ## Recurring errors
 

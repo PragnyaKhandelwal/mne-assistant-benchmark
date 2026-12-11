@@ -49,8 +49,8 @@ question), **three runs each** of all 24 questions. Scored with MNE 1.13.2.
   gets the science wrong (data left in µV, ICA on unfiltered data, events not resampled
   with the data, baseline still applied); and syntax errors (Llama).
 - **Hand-graded:** all 66 replies fail, graded blind by Claude Opus 5.5 and Gemini 3.5
-  Flash, who agree on 62 of 63 (Gemini's grade for Llama q023 is pending, daily quota).
-  The one disagreement was checked against the source and kept as FAIL. Details and
+  Flash, who agree on 65 of 66. The one disagreement was checked against the source and
+  kept as FAIL. Details and
   recurring errors: [grading/open_models.md](grading/open_models.md).
 - One Llama q011 reply calls `mne.datasets.sample.data_path()`, which starts a 1.5 GB
   download; `run.py` now records a time-out as a FAIL instead of aborting the run.
