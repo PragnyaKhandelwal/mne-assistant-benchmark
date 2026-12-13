@@ -67,6 +67,25 @@ def request_json(url, payload=None, api_key=None, timeout=60):
         return json.loads(resp.read().decode("utf-8"))
 
 
+def has_text(path):
+    """True if path holds a saved reply. After a hard shutdown, Windows can leave a
+    file of the right size that holds only NUL bytes; that counts as missing."""
+    if not path.exists():
+        return False
+    return path.read_bytes().replace(b"\0", b"").strip() != b""
+
+
+def save(path, text):
+    """Write the reply and force it to disk before going on, so a crash or power
+    loss right after cannot leave a NUL-filled file behind."""
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as fid:
+        fid.write(text)
+        fid.flush()
+        os.fsync(fid.fileno())
+    os.replace(tmp, path)
+
+
 def list_models(base_url, api_key):
     out = request_json(f"{base_url}/models", api_key=api_key, timeout=30)
     return [m.get("id") for m in out.get("data", [])]
@@ -165,7 +184,7 @@ def main():
         run_dir.mkdir(parents=True, exist_ok=True)
         for q in questions:
             dest = run_dir / f"{q['id']}.md"
-            if dest.exists() and not args.overwrite:
+            if has_text(dest) and not args.overwrite:
                 print(f"skip {dest.relative_to(ROOT)} (exists)")
                 continue
             print(f"run {run}/{args.runs}: {q['id']}", flush=True)
@@ -181,7 +200,7 @@ def main():
             except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError) as exc:
                 print(f"  failed: {exc}")
                 continue
-            dest.write_text(text + "\n", encoding="utf-8")
+            save(dest, text + "\n")
             saved += 1
     if saved:
         write_readme(out_dir, args, ollama_details(args.base_url, args.model), saved)

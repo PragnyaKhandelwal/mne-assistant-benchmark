@@ -110,9 +110,12 @@ def score(answers_dir):
                      str(q["dir"].resolve()), str(answer.resolve())],
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     timeout=TIMEOUT,
                     cwd=tmp,
-                    env={**os.environ, "MPLBACKEND": "agg", "MNE_BROWSER_BACKEND": "matplotlib"},
+                    env={**os.environ, "MPLBACKEND": "agg", "MNE_BROWSER_BACKEND": "matplotlib",
+                         "PYTHONIOENCODING": "utf-8"},
                 )
             except subprocess.TimeoutExpired:
                 rows.append((q["id"], "FAIL", f"answer code did not finish in {TIMEOUT} s"))

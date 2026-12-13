@@ -30,9 +30,16 @@ RUNS = ["run1", "run2", "run3"]
 SEED = 14428
 
 
-def instructions():
+def instructions(labels="ABC"):
+    """The grader instructions, with the reply labels and table rows matching `labels`."""
     prompt = (ROOT / "grading" / "grader_prompt.md").read_text(encoding="utf-8")
-    return prompt.split("\n---\n", 1)[1].strip()
+    text = prompt.split("\n---\n", 1)[1].strip()
+    if labels != "ABC":
+        text = text.replace("(A, B, C)", "(" + ", ".join(labels) + ")")
+        rows = "\n".join(f"| {x} | PASS or FAIL | ... |" for x in labels)
+        text = text.replace("| A | PASS or FAIL | ... |\n| B | PASS or FAIL | ... |\n"
+                            "| C | PASS or FAIL | ... |", rows)
+    return text
 
 
 def questions():
@@ -49,7 +56,8 @@ def write_packet(dest, qid, q, replies):
         parts += [f"### Reply {label}", "", "<details><summary>Show reply</summary>", "",
                   path.read_text(encoding="utf-8").strip(), "", "</details>", ""]
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(instructions() + "\n\n---\n\n" + "\n".join(parts), encoding="utf-8")
+    labels = "".join(label for label, _ in replies)
+    dest.write_text(instructions(labels) + "\n\n---\n\n" + "\n".join(parts), encoding="utf-8")
 
 
 def save_key(name, key):
