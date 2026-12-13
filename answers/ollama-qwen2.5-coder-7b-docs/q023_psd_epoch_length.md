@@ -1,0 +1,5 @@
+No, nothing is wrong with the differences you are observing in the power spectra computed from different epoch lengths. The differences are expected and reflect the nature of the spectral estimation process and the characteristics of the EEG data itself.
+
+When you compute the power spectrum from epochs of different durations (2 seconds vs. 10 seconds), you are essentially analyzing the frequency content of the EEG data in different temporal resolutions. Shorter epochs (2 seconds) provide finer temporal resolution, capturing more rapid changes in the EEG signal but potentially smoothing out lower frequency oscillations. Longer epochs (10 seconds) offer better frequency resolution for lower frequency bands but might average out the high-frequency components due to the longer averaging period.
+
+The fact that you see differences, particularly at low frequencies, is not an error but rather a reflection of how the spectral estimation is influenced by the length of the epochs. These differences are consistent with the principles of spectral analysis and are expected when using different lengths of time windows to compute the power spectrum from the same data.

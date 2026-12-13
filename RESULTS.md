@@ -58,6 +58,30 @@ question), **three runs each** of all 24 questions. Scored with MNE 1.13.2.
   in context, are not usable for MNE questions. This is the baseline for testing whether
   giving a model MNE documentation (llms.txt, retrieval, skills files) helps.
 
+## Open models with documentation in context (13 December 2026)
+
+The same two models and 24 questions, with the MNE 1.13.2 API reference (signature and
+docstring) of every function the question involves placed before the prompt: retrieval
+at its best, since the right documentation is always there. One run each.
+
+| | Qwen2.5-Coder 7B | Llama 3.1 8B |
+|---|---|---|
+| Automatic (13), without docs (3 runs) | 0 / 0 / 1 | 0 / 0 / 1 |
+| **Automatic (13), with docs** | **3** | **2** |
+| **Hand-graded (11), with docs** | **0** | **0** |
+
+- The docs fixed some API-usage mistakes (q002 average reference as a projector, q014
+  annotations, q006 volts), but not judgement: all 22 hand-graded replies fail, graded
+  blind by Claude Opus 5.5. Gemini 3.5 Flash has graded 5 of the 11 questions so far
+  (the rest on 14 December, free-tier limit) and agrees on 8 of 10 replies; the
+  disagreement (q017) was checked against the source and kept as FAIL.
+- The models often contradicted the documentation they had just been given: both say
+  `raw.filter` defaults to IIR while the signature in their context reads
+  `method: str = 'fir'` (q020), and both invent `make_standard_montage(kind='fsaverage')`
+  (q019).
+- Details, method and the three replies that had to be re-collected after hard
+  shutdowns: [grading/docs_context.md](grading/docs_context.md).
+
 ## Correction (30 November 2026)
 
 The first version of these results (10 November) was scored against a development version
@@ -245,7 +269,7 @@ the raw replies are in `answers/<assistant>/<id>.md`.
 
 ## Limitations
 
-- **One run per question** for the three web assistants (three for the open models).
+- **One run per question** for the three web assistants (three for the open models without docs, one with docs).
   Redoing q001-q010 in fresh chats changed five results compared
   with an earlier shared-chat run (kept in git history), so single runs are noisy.
 - **Small question set**, and "recent" is defined by forum post date, not by any model's
