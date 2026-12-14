@@ -61,12 +61,10 @@ how they were collected is in each folder's README). One run per model.
   regrades, see below).
 - **Grader 2: Gemini 3.5 Flash**, temperature 0, one request per packet with
   [grade_gemini.py](grade_gemini.py) `--packets`.
-- **Gemini graded 5 of the 11 questions so far** (q004, q005, q011, q016, q017; q005
-  after re-collection). Its servers were overloaded for most of 13 December, and the
-  failed attempts used up the free tier's daily requests; the other six (q018-q023)
-  follow on 14 December.
-- On those 5 questions (10 replies) the graders agree on 8. **The disagreement, q017
-  (both replies), is kept as FAIL.** Gemini passed both for explaining
+- Gemini's servers were overloaded for most of 13 December and the failed attempts used
+  up the free tier's daily requests, so its grades were finished on 14 December.
+- **The graders agree on 20 of 22 replies.** The disagreement, q017 (both replies), is
+  **kept as FAIL**. Gemini passed both for explaining
   `reject_by_annotation=True` in `Epochs` and `compute_raw_covariance`. But the prompt
   also asks about source estimates in a resting-state pipeline, and both replies say
   outright that those exclude BAD segments automatically. `apply_inverse_raw` in MNE

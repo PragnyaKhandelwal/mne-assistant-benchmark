@@ -83,11 +83,16 @@ def by_runs(out, assistants):
 
 def across(out, assistants):
     rng = random.Random(SEED)
-    letters = "ABCDEFGHIJ"[: len(assistants)]
     key = {}
     for qid, q in questions():
         names = list(assistants)
         rng.shuffle(names)
+        # an assistant with no reply to this question is left out (it fails anyway)
+        missing = [n for n in names if not (ROOT / "answers" / n / f"{qid}.md").exists()]
+        if missing:
+            print(f"{qid}: no reply from {', '.join(missing)}")
+        names = [n for n in names if n not in missing]
+        letters = "ABCDEFGHIJ"[: len(names)]
         key[qid] = dict(zip(letters, names))
         replies = [(label, ROOT / "answers" / name / f"{qid}.md")
                    for label, name in zip(letters, names)]
