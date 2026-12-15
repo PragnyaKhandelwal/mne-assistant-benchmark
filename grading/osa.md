@@ -36,7 +36,22 @@ widget offers. Answers: `answers/osa-mne-<model>/`, with a README per folder and
   (step limit reached)".
 - **Grader 1: Claude Opus 5.5**, one agent per packet, each reading only its packet. The
   model was confirmed as `claude-opus-5-5` from all 11 agent transcripts.
-- **Grader 2: Gemini 3.5 Flash**, one request per packet with [grade_gemini.py](grade_gemini.py) `--packets`: pending (its servers were overloaded on 14 December); this file will be updated with the comparison. Every Opus grade near a criterion boundary was checked against the criteria and, where it turned on an API fact, the MNE 1.13.2 source.
+- **Grader 2: Gemini 3.5 Flash** (reported model version gemini-3.6-flash), one request
+  per packet with [grade_gemini.py](grade_gemini.py) `--packets`, 14-15 December (Google's
+  servers were overloaded on the 14th). The two graders agree on 47 of the 51 replies.
+  The 4 others were checked against the criteria and the MNE 1.13.2 source:
+  - Luna q005 (Opus FAIL, Gemini PASS): stays FAIL. The mask appears only as a hedged
+    option, the reply never says Status is not converted to annotations, and it says the
+    default `consecutive` only detects changes to or from zero (it is `'increasing'`).
+  - Luna q019 (Opus FAIL, Gemini PASS) and Qwen3 q011 (Opus FAIL, Gemini PASS): fail
+    only under the strict rule (below); Gemini's PASS matches the lenient grade.
+  - gpt-oss q019 (Opus PASS, Gemini FAIL): Gemini's reason was wrong
+    (`mne.coreg.estimate_head_mri_t` exists), but the main code calls
+    `mne.channels.add_estimated_fiducials`, which does not exist (it is a `DigMontage`
+    method), so the code stops with an error. Fails under the strict rule, passes
+    under the lenient one (right montage, fsaverage transform).
+  Every Opus grade near a criterion boundary was also checked against the criteria and,
+  where it turned on an API fact, the MNE 1.13.2 source.
 - **Strict and lenient rules as in the pilot.** Two kinds of reply fail only under the
   strict rule:
   - q005, Haiku and Sonnet: correct masking code with `find_events(stim_channel="Status")`,
@@ -46,6 +61,11 @@ widget offers. Answers: `answers/osa-mne-<model>/`, with a README per folder and
     that `standard_1005` is a generic spherical montage not in fsaverage space. It is the
     Colin27 (MNI) montage, already in fsaverage coordinates (the
     `make_standard_montage` docstring says so).
+  - q011, Qwen3 Next 80B: marks bad channels before the average reference, but says the
+    average is taken over all channels including bad ones. MNE 1.13.2 leaves out
+    `info['bads']` (checked on a 3-channel example).
+  - q019, gpt-oss-120b: `standard_1020` with the fsaverage transform, but the main code
+    calls `mne.channels.add_estimated_fiducials`, which does not exist.
 - q011 replies that mark the noisy channel with a placeholder name pass, as in the pilot.
 
 ## Result
@@ -55,8 +75,8 @@ widget offers. Answers: `answers/osa-mne-<model>/`, with a README per folder and
 | Claude Sonnet 5.5 | 13 | 10 / 11 | **23 / 24** |
 | Claude Haiku 5.5 (default) | 10 | 9 / 10 | **19 / 20** |
 | OpenAI GPT-6 Luna | 11 | 7 / 8 | **18 / 19** |
-| OpenAI gpt-oss-120b | 5 | 2 | **7** |
-| Qwen3 Next 80B A3B | 5 | 0 | **5** |
+| OpenAI gpt-oss-120b | 5 | 1 / 2 | **6 / 7** |
+| Qwen3 Next 80B A3B | 5 | 0 / 1 | **5 / 6** |
 
 For comparison (same 24 questions, same rules): the web assistants in the pilot, one run
 each, scored Gemini 19 / 20, Claude.ai (Sonnet 5.5, no OSA) 18 / 20, ChatGPT 15 / 18; the
@@ -76,7 +96,7 @@ in context ([docs_context.md](docs_context.md)).
   defaults); in the pilot it was graded on the first only. This makes it harder for the
   OSA replies, not easier.
 - **The model matters more than the tool.** With the same retrieval, Qwen3 Next 80B
-  passed no hand-graded question (it said `raw.filter` defaults to IIR, that
+  passed one hand-graded question, and none under the strict rule (it said `raw.filter` defaults to IIR, that
   `adjacency=None` means no spatial adjacency, that dSPM power has a physical unit), and
   gpt-oss-120b often ran out of steps.
 - **Overlap with the question sources.** 21 questions are based on forum threads or

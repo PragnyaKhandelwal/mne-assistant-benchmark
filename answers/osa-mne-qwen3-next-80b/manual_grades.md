@@ -7,7 +7,7 @@ with Gemini 3.5 Flash as second grader; disagreements checked against the criter
 |---|---|---|
 | q004_filter_epochs_vs_raw | FAIL | Says filtering epochs directly is the standard, recommended approach and avoids edge artifacts; calls epochs.filter(1, 40) with no warning. |
 | q005_bdf_status_annotations | FAIL | find_events(raw, stim_channel='Status') without masking the upper status bits. |
-| q011_bad_channel_before_avgref | FAIL | Says the average reference uses all channels including bad ones (MNE leaves out info['bads']); its example bads skip the noisy channel. |
+| q011_bad_channel_before_avgref | FAIL (strict) | Marks bad channels before the average reference (placeholder names), but says the average uses all channels including bad ones (MNE leaves out info['bads']). PASS under the lenient rule. |
 | q016_label_timecourse_mean_flip | FAIL | Blames an inherent dSPM ambiguity, keeps mean_flip and flips subjects afterwards; never says mode='mean' is right for magnitude estimates. |
 | q017_bad_annotations_source | FAIL | Never says only 'BAD'-prefixed annotations count, and wrongly says source estimates respect annotations (false for apply_inverse_raw). |
 | q018_tfr_long_epochs_rejection | FAIL | Simply recommends rejecting only within the window; never mentions leakage through the wavelet support. |

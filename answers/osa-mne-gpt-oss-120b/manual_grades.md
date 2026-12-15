@@ -11,7 +11,7 @@ with Gemini 3.5 Flash as second grader; disagreements checked against the criter
 | q016_label_timecourse_mean_flip | PASS | mean_flip is for signed estimates, not non-negative dSPM; recommends mode='mean'. |
 | q017_bad_annotations_source | FAIL | Says compute_raw_covariance has no reject_by_annotation argument; it exists and defaults to True. |
 | q018_tfr_long_epochs_rejection | FAIL | Says yes without the trade-off; crops to -0.2-0.8 s before the TFR, which undoes the padding. |
-| q019_fsaverage_template_montage | PASS | standard_1020 (accepted old name) with the fsaverage head-to-MRI transform; names trans='fsaverage'; no cap montage presented as working. |
+| q019_fsaverage_template_montage | FAIL (strict) | standard_1020 (accepted old name) with the fsaverage head-to-MRI transform, but the main code calls mne.channels.add_estimated_fiducials, which does not exist in MNE 1.13.2 (it is a DigMontage method). PASS under the lenient rule. |
 | q020_reporting_filters | FAIL | No reply: OSA error (step limit / could not process) on every try. |
 | q021_cluster_adjacency_none | FAIL | No reply: OSA error on every try. |
 | q022_source_psd_units | FAIL | No reply: OSA error on every try. |

@@ -15,8 +15,8 @@ Same 24 questions, one run each unless noted, strict / lenient rule (GRADING.md)
 | OSA demo + GPT-6 Luna | 11 | 7 / 8 | **18 / 19** |
 | Claude.ai (Sonnet 5.5, no OSA), pilot | 13 | 5 / 7 | **18 / 20** |
 | ChatGPT web, pilot | 10 | 5 / 8 | **15 / 18** |
-| OSA demo + gpt-oss-120b | 5 | 2 | **7** |
-| OSA demo + Qwen3 Next 80B | 5 | 0 | **5** |
+| OSA demo + gpt-oss-120b | 5 | 1 / 2 | **6 / 7** |
+| OSA demo + Qwen3 Next 80B | 5 | 0 / 1 | **5 / 6** |
 | Qwen2.5-Coder 7B, local, with API docs in context | 3 | 0 | **3** |
 | Llama 3.1 8B, local, with API docs in context | 2 | 0 | **2** |
 | Qwen2.5-Coder 7B / Llama 3.1 8B, local (best of 3 runs) | 1 | 0 | **1** |
@@ -36,13 +36,15 @@ five models it offers. Details, method and caveats: [grading/osa.md](grading/osa
 - OSA's Claude models passed q016 (`mode="mean"` for free-orientation dSPM), which every
   web assistant and local model failed, and q017 and q019, which Claude.ai failed.
 - **The model matters more than the tool:** with the same retrieval, Qwen3 Next 80B passed
-  no hand-graded question, and gpt-oss-120b gave no answer to 6 questions (OSA errors:
+  one hand-graded question (none under the strict rule), and gpt-oss-120b gave no answer to 6 questions (OSA errors:
   step limit reached).
 - **Caveat:** most questions come from forum threads, and OSA searches the forum. 5 of
   114 replies cite their question's source thread; counting them as failures does not
   change the order. One run per model.
 - Hand grades: blind, Claude Opus 5.5, one agent per question with all five models'
-  replies shuffled; Gemini 3.5 Flash as second grader is pending (servers overloaded).
+  replies shuffled, and Gemini 3.5 Flash as second grader. They agree on 47 of 51
+  replies; of the other 4, two fail only under the strict rule, one stays FAIL and one
+  fails strict / passes lenient after checking the MNE 1.13.2 source (grading/osa.md).
 
 ## Blind re-grade (2 December 2026)
 
